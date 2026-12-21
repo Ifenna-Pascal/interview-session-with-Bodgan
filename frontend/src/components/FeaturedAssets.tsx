@@ -1,12 +1,29 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { AssetCard } from './AssetCard';
 import { Button } from './ui/Button';
-import { mockAssets } from '../data/mockData';
+import { useValidatorStore } from '@/store/validatorStore';
+import { toast } from '@/hooks/use-toast';
+import { FeaturedAssetsLoader } from './loader';
 
 export const FeaturedAssets = () => {
-  const featuredAssets = mockAssets.slice(0, 4);
+  const {fetchFeaturedAssets, featuredAssests, loading, error } = useValidatorStore();
+
+  useEffect(() => {
+    fetchFeaturedAssets()
+  }, [])
+
+  useEffect(() => {
+    if(error) {
+      toast({
+        title: 'Error',
+        description: error,
+        variant: 'destructive'
+      });
+    }
+  }, [error])
+
 
   return (
     <section className="py-16 bg-neutral-50">
@@ -29,7 +46,8 @@ export const FeaturedAssets = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredAssets.map((asset, index) => (
+          {loading && <FeaturedAssetsLoader />}
+          {!loading && featuredAssests.map((asset, index) => (
             <motion.div
               key={asset.id}
               initial={{ opacity: 0, y: 20 }}

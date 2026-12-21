@@ -19,7 +19,7 @@ export const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, user, logout, loading } = useAuthStore();
+  const { isAuthenticated, user, logout, loading, updateProfile,  } = useAuthStore();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,6 +55,39 @@ export const Header = () => {
     }
   };
 
+  const getAddressShortner = (address: string) => {
+      return `${address.slice(0,6)}....${address.slice(-4)}`
+  }
+
+  const enforcePharosNetwork = async () => {
+
+       const eth = (window as any).ethereum;
+
+       try {
+          await eth.request({
+
+          method: 'wallet_switchEthreumChain',
+          params: [{chainId: 50002}]
+        })
+       } catch (error) {
+          throw new Error('Error switching network')
+       }
+  }
+
+  const onAccounts = (accounts: string[]) => {
+      return accounts[0]
+  }
+
+  useEffect(() => {
+    const eth = (window as any).ethereum;
+    eth.on('accountsChanged', updateProfile({
+      user: {...user, wallet: {address: onAccounts}}
+    }) )
+  })
+
+  // handling network change
+  const isWrongNetworkDetected = isAuthenticated && user && user?.wallet?.chainId !== 50002
+
   const renderAuthButton = () => {
     if (isAuthenticated) {
       return (
@@ -65,6 +98,13 @@ export const Header = () => {
           >
             Dashboard
           </Link>
+          <div>
+            <span className='w-1 h-1 rounded bg-green-400'></span>
+            {
+              user && user.wallet &&
+              <button>{getAddressShortner(user.wallet.address)}</button>
+            }
+          </div>
           <Button
             variant="outline"
             onClick={handleLogout}
@@ -77,6 +117,11 @@ export const Header = () => {
         </div>
       );
     }
+
+    if (isWrongNetworkDetected) {
+      <button onClick={()=> enforcePharosNetwork()}>Change Network</button>
+    }
+
 
     return <Button onClick={handleOpenAuthModal}>Sign In</Button>;
   };

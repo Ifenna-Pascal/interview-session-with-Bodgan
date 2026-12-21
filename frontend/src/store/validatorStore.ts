@@ -1,13 +1,14 @@
 import { create } from 'zustand';
-import { validatorService, Validator, ValidatorFilters, ValidationRequest } from '@/services/validatorService';
+import { validatorService, Validator, ValidatorFilters, ValidationRequest, IFeaturedAsset } from '@/services/validatorService';
 
 interface ValidatorStore {
   validators: Validator[];
+  featuredAssets: IFeaturedAsset[]
   loading: boolean;
   error: string | null;
   selectedValidator: Validator | null;
   validationRequests: ValidationRequest[];
-  
+
   // Actions
   fetchValidators: (filters?: ValidatorFilters) => Promise<void>;
   getValidatorById: (id: string) => Promise<void>;
@@ -28,6 +29,7 @@ export const useValidatorStore = create<ValidatorStore>((set, get) => ({
   error: null,
   selectedValidator: null,
   validationRequests: [],
+  featuredAssets: [],
 
   fetchValidators: async (filters?: ValidatorFilters) => {
     try {
@@ -96,6 +98,19 @@ export const useValidatorStore = create<ValidatorStore>((set, get) => ({
       });
     }
   },
+
+  fetchFeaturedAssets: async() => {
+    try {
+      set({loading: true, error: null});
+      const featuredAssests = await validatorService.getFeaturedAssets();
+      set({featuredAssests, loading:false});
+    } catch (error) {
+      set({
+        error: error instanceof Error ? error.message : 'Failed to fetch featured assests',
+        loading: false
+      })
+    }
+  }
 
   clearError: () => set({ error: null })
 }));

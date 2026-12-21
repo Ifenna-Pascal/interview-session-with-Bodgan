@@ -36,6 +36,54 @@ export interface ValidatorFilters {
   searchTerm?: string;
 }
 
+export type AssetStatus = 'pending' | 'validated' | 'rejected' | 'action_required';
+export type ListingType = 'fixed' | 'auction' | 'swap';
+export type TokenizationType = 'fractional' | 'whole';
+export type PaymentMethod = 'crypto' | 'fiat';
+
+export type AssetCategory =
+  | 'real-estate'
+  | 'art'
+  | 'watches'
+  | 'jewelry'
+  | 'collectibles'
+  | 'vehicles'
+  | 'other';
+export interface IFeaturedAsset {
+  id: string;
+  title: string;
+  description: string;
+  category: AssetCategory;
+  status: AssetStatus;
+  imageUrl: string;
+  images?: string[];
+  price: {
+    amount: number;
+    currency: string;
+  };
+  tokenization: {
+    type: TokenizationType;
+    totalTokens: number;
+    availableTokens: number;
+    pricePerToken: number;
+  };
+  listingType: ListingType;
+  isVerified: boolean;
+  owner: {
+    id: string;
+    name: string;
+    rating?: number;
+  };
+  createdAt: string;
+  updatedAt: string;
+  validatedAt?: string;
+  views: number;
+  likes: number;
+  value: number;
+  tokenId: string;
+  auctionEndTime?: string;
+}
+
 export const validatorService = {
   // Get all validators with optional filters
   getValidators: async (filters?: ValidatorFilters): Promise<Validator[]> => {
@@ -78,6 +126,8 @@ export const validatorService = {
     const response = await axios.get(`${API_BASE_URL}/validators/applications/${applicationId}`);
     return response.data;
   },
+
+
 
   // Submit validation request
   submitValidationRequest: async (data: {
@@ -139,5 +189,10 @@ export const validatorService = {
   }> => {
     const response = await axios.post(`${API_BASE_URL}/validators/${data.validatorId}/fee-estimate`, data);
     return response.data;
+  },
+
+  getFeaturedAssets: async ():Promise<IFeaturedAsset> => {
+    const response = await axios.get(`${API_BASE_URL}/assets/featured`);
+    return response.data
   }
 };

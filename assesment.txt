@@ -1,0 +1,17 @@
+Frontend Developer Challenge
+
+Context: The UI is mostly built. Several screens still use mock data, and wallet connect is present but broken.
+
+1. Fix wallet connection (currently not working)
+- The Sign In flow on the first page / header opens AuthModal and calls connectWallet in frontend/src/store/authStore.ts.
+- Connecting MetaMask fails today. Find why and make connect / disconnect work.
+- After connect, show the truncated wallet address and connection status in the header (not only Dashboard / Logout).
+- Handle account change and network change without breaking the page.
+
+2. Replace mock data on one live screen
+- Pick either the homepage featured assets or /marketplace.
+- Stop using mockData / useMockDataStore for that list.
+- Load real data from the existing backend: GET /api/assets/featured or GET /api/assets.
+- Show loading and error states. Keep the current layout.
+
+Notes: Follow existing patterns (validatorStore / validatorService already talk to the API). The app is Vite, so use import.meta.env or the /api proxy — do not assume Next.js env vars.

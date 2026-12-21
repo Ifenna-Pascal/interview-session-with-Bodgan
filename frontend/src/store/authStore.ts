@@ -212,14 +212,18 @@ export const useAuthStore = create<AuthState>()(
       connectWallet: async () => {
         try {
           set({ loading: true, error: null });
-      
+
           if (!(window as any).ethereum) {
             throw new Error('Please install MetaMask or another Web3 wallet.');
           }
-      
+
+
+
           const provider = new ethers.providers.Web3Provider((window as any).ethereum);
           let network = await provider.getNetwork();
-      
+
+
+
           const PHAROS_DEVNET_CHAIN_ID = 50002;
           if (network.chainId !== PHAROS_DEVNET_CHAIN_ID) {
             try {
@@ -251,12 +255,12 @@ export const useAuthStore = create<AuthState>()(
               }
             }
           }
-      
+
           const accounts = await provider.send('eth_requestAccounts', []);
           const address = accounts[0];
           const balance = await provider.getBalance(address);
           const formattedBalance = ethers.utils.formatEther(balance);
-      
+
           const userId = crypto.randomUUID();
           const newUser = {
             id: userId,
@@ -270,14 +274,14 @@ export const useAuthStore = create<AuthState>()(
             roles: { isBuyer: true, isSeller: false },
             stats: { totalPurchases: 0, totalSales: 0 },
           };
-      
+
           (window as any).ethereum.on('accountsChanged', async (accounts: string[]) => {
             if (accounts.length === 0) await get().disconnectWallet();
             else if (get().user?.wallet?.address !== accounts[0]) await get().connectWallet();
           });
-      
+
           (window as any).ethereum.on('chainChanged', async () => await get().connectWallet());
-      
+
           set({ isAuthenticated: true, user: newUser, loading: false });
         } catch (error) {
           let errorMessage = 'Failed to connect wallet. Please try again.';
@@ -289,7 +293,7 @@ export const useAuthStore = create<AuthState>()(
           set({ error: errorMessage, loading: false });
         }
       },
-      
+
       disconnectWallet: async () => {
         try {
           set({ loading: true, error: null });
